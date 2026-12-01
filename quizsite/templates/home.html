@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block body %}
+<main id="main" class="landing">
+  <section class="hero">
+    <div>
+      <h1>Turn your notes into <em>your next quiz.</em></h1>
+      <p>Upload your learning material, practise with AI-generated questions, and see which topics deserve another look.</p>
+      <div class="actions"><a class="button" href="{{ '/materials' if g.student else '/register' }}">Start learning</a><a class="button secondary" href="#how">How it works</a></div>
+    </div>
+    <div class="hero-card" aria-label="Example practice question">
+      <p class="eyebrow">Example question · Biology</p>
+      <h2>Which pigment absorbs light for photosynthesis?</h2>
+      <div class="sample"><span>A</span> Melanin</div><div class="sample selected"><span>B</span> Chlorophyll</div><div class="sample"><span>C</span> Hemoglobin</div><div class="sample"><span>D</span> Keratin</div>
+      <p class="caption">Review the source passage after each quiz.</p>
+    </div>
+  </section>
+  <section id="how" class="how">
+    <h2>From reading to recall</h2>
+    <div class="feature-grid">
+      <article class="panel"><h3>Add your material</h3><p>Paste text or upload a PDF or TXT file. Review the extracted content and pick a topic.</p></article>
+      <article class="panel"><h3>Practise with a quiz</h3><p>A pretrained Transformer drafts questions from passages selected by the NLP pipeline.</p></article>
+      <article class="panel"><h3>Decide what to study next</h3><p>See your actual results and use topic recommendations and adaptive difficulty to plan your next quiz.</p></article>
+    </div>
+  </section>
+</main>
+{% endblock %}

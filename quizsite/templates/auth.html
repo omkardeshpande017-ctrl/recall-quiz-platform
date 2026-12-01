@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block body %}
+<main id="main" class="auth-wrap">
+  <section class="panel auth-card">
+    <h1>{{ title }}</h1>
+    <p>{{ 'Create a workspace for your quizzes and learning progress.' if mode == 'register' else 'Open your quizzes and learning progress.' }}</p>
+    <form method="post" id="auth-form" data-mode="{{ mode }}">
+      {% if mode == 'register' %}<label>Name<input class="form-control" name="name" autocomplete="name" required maxlength="100"></label>{% endif %}
+      <label>Email<input class="form-control" name="email" type="email" autocomplete="email" required maxlength="254"></label>
+      <label>Password<input class="form-control" name="password" type="password" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" required maxlength="128" {% if mode == 'register' %}minlength="10" aria-describedby="password-hint"{% endif %}></label>
+      {% if mode == 'register' %}<small id="password-hint">Use at least 10 characters.</small>{% endif %}
+      <button class="button" type="submit">{{ title }}</button>
+    </form>
+    <p id="notice" role="status"></p>
+    {% if mode == 'register' %}<a href="/login">Already have an account? Sign in</a>{% else %}<a href="/register">Create an account</a>{% endif %}
+  </section>
+</main>
+{% endblock %}

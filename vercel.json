@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "flask",
+  "functions": {
+    "app.py": {
+      "excludeFiles": "{tests/**,docs/**,instance/**,.model-cache/**,.venv/**,train_difficulty.py}",
+      "maxDuration": 120
+    }
+  }
+}

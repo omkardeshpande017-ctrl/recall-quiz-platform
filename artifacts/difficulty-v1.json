@@ -1,0 +1,101 @@
+{
+  "data_kind": "Experimental model trained on simulated responses",
+  "seed": 42,
+  "feature_schema": [
+    "prior_accuracy",
+    "prior_attempts",
+    "topic_accuracy",
+    "difficulty"
+  ],
+  "selected": "logistic",
+  "train_rows": 3870,
+  "validation_rows": 1290,
+  "test_rows": 1290,
+  "validation": {
+    "prior": {
+      "accuracy": 0.6821705426356589,
+      "precision": 0.6821705426356589,
+      "recall": 1.0,
+      "f1": 0.8110599078341014,
+      "log_loss": 0.6259418098773712,
+      "confusion_matrix": [
+        [
+          0,
+          410
+        ],
+        [
+          0,
+          880
+        ]
+      ]
+    },
+    "tree": {
+      "accuracy": 0.7465116279069768,
+      "precision": 0.7841726618705036,
+      "recall": 0.8670454545454546,
+      "f1": 0.8235294117647058,
+      "log_loss": 0.575666553018977,
+      "confusion_matrix": [
+        [
+          200,
+          210
+        ],
+        [
+          117,
+          763
+        ]
+      ]
+    },
+    "forest": {
+      "accuracy": 0.7503875968992249,
+      "precision": 0.7924528301886793,
+      "recall": 0.8590909090909091,
+      "f1": 0.8244274809160306,
+      "log_loss": 0.5155654739261044,
+      "confusion_matrix": [
+        [
+          212,
+          198
+        ],
+        [
+          124,
+          756
+        ]
+      ]
+    },
+    "logistic": {
+      "accuracy": 0.7573643410852713,
+      "precision": 0.7913669064748201,
+      "recall": 0.875,
+      "f1": 0.8310847274689692,
+      "log_loss": 0.5039280377021126,
+      "confusion_matrix": [
+        [
+          207,
+          203
+        ],
+        [
+          110,
+          770
+        ]
+      ]
+    }
+  },
+  "held_out_test": {
+    "accuracy": 0.7550387596899225,
+    "precision": 0.7775735294117647,
+    "recall": 0.9195652173913044,
+    "f1": 0.8426294820717132,
+    "log_loss": 0.5101991424355633,
+    "confusion_matrix": [
+      [
+        128,
+        242
+      ],
+      [
+        74,
+        846
+      ]
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="shell">
+  <aside>
+    <nav class="side" aria-label="Student workspace">
+      {% for href, label in [('dashboard', 'Overview'), ('materials', 'Materials'), ('generate', 'Generate quiz'), ('learning', 'Personalized learning'), ('history', 'Quiz history'), ('profile', 'Settings')] %}
+        <a href="/{{ href }}" {% if page == href %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </aside>
+  <main id="main" class="workspace">
+    <h1>{{ title }}</h1>
+    <div id="notice" class="notice" role="status"></div>
+    {% if page in ['dashboard', 'learning'] %}
+      <div id="metrics" class="metrics"></div>
+      <div class="dashboard-grid">
+        <section class="panel"><h2>Learning progress</h2><div id="progress"></div></section>
+        <section class="panel"><h2>Recommended practice</h2><div id="recommendation"></div><a href="/generate" class="button secondary">Build a quiz</a></section>
+        <section class="panel"><h2>Topic performance</h2><div id="topics"></div></section>
+        <section class="panel"><h2>{{ 'Recent activity' if page == 'dashboard' else 'Difficulty performance' }}</h2><div id="activity"></div></section>
+      </div>
+    {% elif page == 'materials' %}
+      <section class="panel">
+        <form method="post" id="upload-form">
+          <label>Upload a file<input class="form-control" name="file" type="file" accept=".pdf,.txt" aria-describedby="upload-hint"></label>
+          <small id="upload-hint">PDF or UTF-8 TXT, up to 5 MB.</small>
+          <label>Or paste your study notes<textarea class="form-control" name="text" rows="6" maxlength="100000" placeholder="Paste at least 80 characters"></textarea></label>
+          <button class="button" type="submit">Process material</button>
+        </form>
+      </section>
+      <section class="panel"><h2>Saved materials</h2><div id="materials-list"></div><div id="preview"></div></section>
+    {% elif page == 'generate' %}
+      <section class="panel">
+        <form method="post" id="generate-form">
+          <label>Learning material<select class="form-select" name="material_id" required></select></label>
+          <label>Subject<input class="form-control" name="subject" maxlength="100" placeholder="Biology" required></label>
+          <label>Topic<input class="form-control" list="suggestions" name="topic" maxlength="100" required><datalist id="suggestions"></datalist><small>Choose a topic from your notes or enter Whole document.</small></label>
+          <div class="form-grid">
+            <label>Difficulty<select class="form-select" name="difficulty"><option>Adaptive</option><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
+            <label>Number of questions<input class="form-control" name="count" type="number" min="1" max="10" value="3" required></label>
+          </div>
+          <button class="button" type="submit">Generate quiz</button>
+        </form>
+      </section>
+      <section class="panel"><h2>Generated quizzes</h2><div id="generated"></div></section>
+    {% elif page == 'attempt' %}
+      <section class="panel"><div class="quiz-meta"><span id="question-index"></span><time id="timer"></time></div><div id="question"></div>
+        <div id="quiz-controls" class="actions" hidden>
+          <button type="button" id="previous" class="button secondary">Previous</button><button type="button" id="next" class="button secondary">Next</button><button type="button" id="submit-quiz" class="button">Submit quiz</button>
+        </div>
+      </section>
+    {% elif page == 'results' %}
+      <section class="panel" id="result-summary"></section><div id="review"></div>
+    {% elif page == 'history' %}
+      <section class="panel" id="history"></section>
+    {% elif page == 'profile' %}
+      <section class="panel">
+        <form method="post" id="profile-form">
+          <label>Name<input class="form-control" name="name" required maxlength="100" autocomplete="name"></label>
+          <label>Email<input class="form-control" name="email" type="email" readonly autocomplete="email"></label>
+          <label>Current password<input class="form-control" name="current_password" type="password" maxlength="128" autocomplete="current-password"></label>
+          <label>New password<input class="form-control" name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password"></label>
+          <button class="button" type="submit">Save settings</button>
+        </form>
+      </section>
+      <div id="metrics" class="metrics"></div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

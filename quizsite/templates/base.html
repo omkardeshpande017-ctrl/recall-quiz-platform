@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{{ title }} · Recall</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  <script defer src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='site.js') }}"></script>
+</head>
+<body data-page="{{ page|default('') }}" data-record="{{ record_id|default('', true) }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="/"><span aria-hidden="true">R</span> Recall</a>
+      <nav aria-label="Account">
+        {% if g.student %}<a href="/dashboard">Workspace</a><button id="logout" class="button secondary" type="button">Sign out</button>
+        {% else %}<a href="/login">Sign in</a><a class="button" href="/register">Get started</a>{% endif %}
+      </nav>
+    </div>
+  </header>
+  {% block body %}{% endblock %}
+  <footer class="footer"><a href="/">Recall</a><span>Study from your own material</span></footer>
+</body>
+</html>
