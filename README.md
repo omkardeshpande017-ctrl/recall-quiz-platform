@@ -55,3 +55,13 @@ For MongoDB, set `MONGODB_URI` to the Atlas database connection URI and, optiona
 Import this project in Vercel using Flask. Configure `MONGODB_URI` and a stable random `SECRET_KEY` as server-side environment variables. Configure Atlas network access for the deployment. Use Fluid compute and verify Large Functions support for the CPU PyTorch bundle. First inference downloads FLAN-T5 into temporary function storage, so test cold-start latency, memory, and bundle size on the target plan before relying on the deployment. Hosted uploads are capped at 4 MiB to fit the standard request limit.
 
 If a topic has too few usable passages, choose **Whole document** on the Generate page to practise across the uploaded material. The generation notice reports when fill-in-the-blank questions supplement validated Transformer drafts.
+
+### Render
+
+Create a Python Web Service from the GitHub repository. Use `pip install -r requirements.txt` as the build command and the following start command:
+
+```sh
+flask --app quizsite:create_app init-mongo && gunicorn --workers 1 --threads 4 --timeout 180 --bind "0.0.0.0:$PORT" app:app
+```
+
+Set the health check path to `/health`. Enter `MONGODB_URI` and `SECRET_KEY` as server-side environment variables. The database user needs access to the configured database and permission to create its indexes. Add the Render service's outbound IP ranges to the Atlas project access list. Render's filesystem is ephemeral on free instances, so Atlas holds accounts, materials, quizzes, and results. Test FLAN-T5 generation on the selected compute plan before sharing the service URL.
