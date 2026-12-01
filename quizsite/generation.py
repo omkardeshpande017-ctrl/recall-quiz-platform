@@ -84,17 +84,22 @@ def transformer_questions(ranked, corpus_terms, difficulty, count):
     return questions
 
 
-def source_questions(ranked, corpus_terms, topic, count, used_sources):
+def topic_passages(ranked, topic):
+    if not topic:
+        return ranked
+    topic_terms = {STEMMER.stem(term) for term in re.findall(r"[a-z]+", topic.lower())
+                   if term not in ENGLISH_STOP_WORDS}
+    return [
+        (page, passage) for page, passage in ranked
+        if topic_terms.intersection(STEMMER.stem(word) for word in re.findall(r"[a-z]+", passage.lower()))
+    ]
+
+
+def source_questions(ranked, corpus_terms, count, used_sources):
     """Build fill-in-the-blank questions with a recoverable source answer."""
     questions = []
     seen = {re.sub(r"\W+", " ", source.casefold()).strip() for source in used_sources}
-    topic_terms = {STEMMER.stem(term) for term in re.findall(r"[a-z]+", topic.lower())
-                   if term not in ENGLISH_STOP_WORDS}
-    relevant = [
-        (page, passage) for page, passage in ranked
-        if not topic or topic_terms.intersection(STEMMER.stem(word) for word in re.findall(r"[a-z]+", passage.lower()))
-    ]
-    for page, passage in relevant[:12]:
+    for page, passage in ranked[:12]:
         # Chunks can start or end mid-sentence. Interior sentences come first.
         fragments = sentences(passage)
         for evidence in fragments[1:-1] + fragments[:1] + (fragments[-1:] if len(fragments) > 1 else []):
@@ -138,8 +143,9 @@ def source_questions(ranked, corpus_terms, topic, count, used_sources):
 def generate(pages, topic, difficulty, count):
     ranked = passages(pages, topic)
     corpus_terms = list(dict.fromkeys(term for _, text in ranked[:20] for term in anchor_terms(text)))
-    questions = transformer_questions(ranked, corpus_terms, difficulty, count)
+    relevant = topic_passages(ranked, topic)
+    questions = transformer_questions(relevant, corpus_terms, difficulty, count)
     if len(questions) < count:
         used_sources = {question["source"] for question in questions}
-        questions.extend(source_questions(ranked, corpus_terms, topic, count - len(questions), used_sources))
+        questions.extend(source_questions(relevant, corpus_terms, count - len(questions), used_sources))
     return questions

@@ -197,15 +197,17 @@ def test_rejected_transformer_draft_uses_source_completion(app, monkeypatch):
     assert "correct" not in question
 
 
-def test_whole_document_with_rejected_model_drafts(app, monkeypatch):
+@pytest.mark.parametrize("topic", ["Whole document", "unmatched-topic"])
+def test_whole_document_with_rejected_model_drafts(app, monkeypatch, topic):
     client = app.test_client()
     assert register(client).status_code == 201
     data = data_for_generation(client)
-    data["topic"] = "Whole document"
+    data["topic"] = topic
     monkeypatch.setattr(generation, "ask", lambda *_: "invalid draft")
     response = request(client, "/quizzes/generate", "POST", data)
     assert response.status_code == 201
     assert response.json["topic"] == "Whole document"
+    assert response.json["used_whole_document"] == (topic != "Whole document")
     assert response.json["source_completions"] == 1
 
 

@@ -235,7 +235,10 @@ async function generate() {
     const completionNote = result.source_completions
       ? " Includes " + result.source_completions + " fill-in-the-blank questions from the notes."
       : "";
-    notice(result.count + " of " + result.requested + " questions ready." + completionNote);
+    const coverageNote = result.used_whole_document
+      ? " The selected topic did not yield usable questions, so this quiz covers the whole document."
+      : "";
+    notice(result.count + " of " + result.requested + " questions ready." + coverageNote + completionNote);
     get("notice").append(" ", link("Open quiz", "/attempt/" + result.id));
     get("generated").prepend(element("p"));
     get("generated").firstChild.append(link("Open " + result.topic, "/attempt/" + result.id));

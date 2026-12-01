@@ -173,6 +173,10 @@ def generate_quiz():
         db.session.rollback()
     try:
         questions = generation.generate(pages, topic, difficulty, count)
+        used_whole_document = bool(topic and not questions)
+        if used_whole_document:
+            topic = ""
+            questions = generation.generate(pages, topic, difficulty, count)
     except Exception:
         current_app.logger.exception("Quiz generation failed")
         abort(503, "The question model is unavailable. Try again later.")
@@ -182,6 +186,7 @@ def generate_quiz():
                 difficulty=difficulty, questions=questions)
     quiz = storage.insert(quiz)
     return jsonify(**quiz_info(quiz), requested=count,
+                   used_whole_document=used_whole_document,
                    source_completions=sum(q.get("method") == "source_completion" for q in questions)), 201
 
 
