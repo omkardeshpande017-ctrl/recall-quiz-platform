@@ -231,3 +231,18 @@ def test_mongo_storage_roundtrip(monkeypatch):
     finally:
         database.client.drop_database(database.name)
         database.client.close()
+
+
+def test_render_uses_source_questions_without_starting_transformer(app, monkeypatch):
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.delenv("QUIZ_ENABLE_TRANSFORMER", raising=False)
+
+    def unexpected_inference(*_):
+        pytest.fail("The Render fallback must not load the Transformer")
+
+    monkeypatch.setattr(generation, "transformer_questions", unexpected_inference)
+    client = app.test_client()
+    assert register(client).status_code == 201
+    response = request(client, "/quizzes/generate", "POST", data_for_generation(client))
+    assert response.status_code == 201
+    assert response.json["source_completions"] == 1

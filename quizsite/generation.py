@@ -144,7 +144,9 @@ def generate(pages, topic, difficulty, count):
     ranked = passages(pages, topic)
     corpus_terms = list(dict.fromkeys(term for _, text in ranked[:20] for term in anchor_terms(text)))
     relevant = topic_passages(ranked, topic)
-    questions = transformer_questions(relevant, corpus_terms, difficulty, count)
+    # The Free Render instance runs source-based generation without loading PyTorch.
+    transformer_enabled = os.getenv("QUIZ_ENABLE_TRANSFORMER", "0" if os.getenv("RENDER") else "1") == "1"
+    questions = transformer_questions(relevant, corpus_terms, difficulty, count) if transformer_enabled else []
     if len(questions) < count:
         used_sources = {question["source"] for question in questions}
         questions.extend(source_questions(relevant, corpus_terms, count - len(questions), used_sources))

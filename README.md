@@ -65,3 +65,6 @@ flask --app quizsite:create_app init-mongo && gunicorn --workers 1 --threads 4 -
 ```
 
 Set the health check path to `/health`. Enter `MONGODB_URI` and `SECRET_KEY` as server-side environment variables. The database user needs access to the configured database and permission to create its indexes. Add the Render service's outbound IP ranges to the Atlas project access list. Render's filesystem is ephemeral on free instances, so Atlas holds accounts, materials, quizzes, and results. Test FLAN-T5 generation on the selected compute plan before sharing the service URL.
+
+
+The Render deployment can use an internal managed PostgreSQL URL in `DATABASE_URL` with the existing `SECRET_KEY`. In PostgreSQL mode, omit the `init-mongo` prefix from the start command. Quiz generation on Render defaults to source-based questions to fit the Free instance. Set `QUIZ_ENABLE_TRANSFORMER=1` on a deployment with sufficient compute to enable local FLAN-T5 inference. Render's Free PostgreSQL plan expires after 30 days.
