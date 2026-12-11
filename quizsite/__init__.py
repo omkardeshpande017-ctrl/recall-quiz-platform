@@ -29,6 +29,7 @@ def create_app(config=None):
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE") == "1",
+        RECALL_READ_ONLY=os.getenv("RECALL_READ_ONLY") == "1",
         REVISE_BELOW=50,
         ADVANCE_ABOVE=75,
     )
@@ -63,6 +64,8 @@ def create_app(config=None):
             session.clear()
             g.student = None
         if request.path.startswith("/api/") and request.method in {"POST", "PATCH", "DELETE"}:
+            if app.config["RECALL_READ_ONLY"] and request.endpoint not in {"api.login", "api.logout"}:
+                return jsonify(error="Recall is temporarily read-only during database maintenance."), 503
             expected = session.get("csrf", "")
             supplied = request.headers.get("X-CSRF-Token", "")
             if not expected or not hmac.compare_digest(expected, supplied):

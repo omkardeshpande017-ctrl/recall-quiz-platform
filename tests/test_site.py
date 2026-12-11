@@ -64,6 +64,18 @@ def test_accounts_pages_and_csrf(app):
     }).status_code == 200
 
 
+def test_read_only_allows_existing_students_to_sign_in(app):
+    client = app.test_client()
+    assert register(client).status_code == 201
+    app.config["RECALL_READ_ONLY"] = True
+    assert register(app.test_client(), "new@example.org").status_code == 503
+    assert request(client, "/materials/upload", "POST", data={"text": NOTES}).status_code == 503
+    assert request(client, "/auth/logout", "POST").status_code == 200
+    assert request(client, "/auth/login", "POST", {
+        "email": "learner@example.org", "password": "test-password-1",
+    }).status_code == 200
+
+
 def test_quiz_end_to_end_and_isolation(app, monkeypatch):
     client = app.test_client()
     register(client)
@@ -246,3 +258,37 @@ def test_render_uses_source_questions_without_starting_transformer(app, monkeypa
     response = request(client, "/quizzes/generate", "POST", data_for_generation(client))
     assert response.status_code == 201
     assert response.json["source_completions"] == 1
+
+
+@pytest.mark.skipif(not os.getenv("TEST_MONGODB_URI"), reason="requires a disposable MongoDB database")
+def test_migration_preserves_account_and_quiz_history(app, monkeypatch):
+    from uuid import uuid4
+
+    from quizsite import storage
+    from quizsite.migrate_postgres import migrate
+    from quizsite.models import db
+
+    test_quiz_end_to_end_and_isolation(app, monkeypatch)
+    target_app = create_app({
+        "TESTING": True, "SECRET_KEY": "test-only",
+        "MONGODB_URI": os.environ["TEST_MONGODB_URI"],
+        "MONGODB_DATABASE": "recall_test_" + uuid4().hex,
+    })
+    with target_app.app_context():
+        target = storage.mongo_database()
+    try:
+        with app.app_context(), db.engine.connect() as connection:
+            expected = {"student": 2, "material": 1, "quiz": 1, "attempt": 1}
+            assert migrate(connection, target) == expected
+            assert migrate(connection, target) == expected
+        client = target_app.test_client()
+        assert request(client, "/auth/login", "POST", {
+            "email": "learner@example.org", "password": "test-password-1",
+        }).status_code == 200
+        assert request(client, "/quizzes/1/result").json["percentage"] == 100
+        assert request(client, "/dashboard").json["stats"]["answered"] == 1
+        assert register(target_app.test_client(), "new@example.org").status_code == 201
+        assert target.student.find_one({"email": "new@example.org"})["_id"] == 3
+    finally:
+        target.client.drop_database(target.name)
+        target.client.close()

@@ -68,3 +68,22 @@ Set the health check path to `/health`. Enter `MONGODB_URI` and `SECRET_KEY` as 
 
 
 The Render deployment can use an internal managed PostgreSQL URL in `DATABASE_URL` with the existing `SECRET_KEY`. In PostgreSQL mode, omit the `init-mongo` prefix from the start command. Quiz generation on Render defaults to source-based questions to fit the Free instance. Set `QUIZ_ENABLE_TRANSFORMER=1` on a deployment with sufficient compute to enable local FLAN-T5 inference. Render's Free PostgreSQL plan expires after 30 days.
+
+#### Move existing Render data to Atlas
+
+Deploy with `RECALL_READ_ONLY=1` on PostgreSQL and wait for that release to go
+live before taking a backup and copying data. Keep the source `DATABASE_URL`
+and `SECRET_KEY`, and configure `MONGODB_URI` with a dedicated
+Atlas database user's driver connection string and `MONGODB_DATABASE` with a
+new database name. The user needs read/write and index permissions on that
+database. Use the following start command with `RECALL_DATABASE_BACKEND=mongodb`:
+
+```sh
+python -m quizsite.migrate_postgres && gunicorn --workers 1 --threads 4 --timeout 180 --bind "0.0.0.0:$PORT" app:app
+```
+
+The migration copies account hashes, study materials, quizzes, and attempts,
+preserves their IDs, and verifies the copied documents before recording
+completion. Check `/health`, sign in with an existing account, and verify its
+history before setting `RECALL_READ_ONLY=0` and redeploying. Subsequent restarts use the completion record.
+Keep the PostgreSQL backup for rollback.
